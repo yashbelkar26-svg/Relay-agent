@@ -19,7 +19,6 @@ object PreAiFilter {
         "com.instagram.android"
     )
     private val otpOrBankRegex = Regex("(?i)\\b(otp|one[- ]time password|verification code|debited|credited|a/c|upi|bank)\\b")
-    private val reactionRegex = Regex("^(Reacted|Liked|Loved|Laughed at|Emphasized|Questioned)\\s+.*to\\s+\".*\"$")
 
     fun isSupportedPackage(pkg: String): Boolean = pkg in supportedPackages
 
@@ -27,7 +26,6 @@ object PreAiFilter {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return "Empty message"
         if (otpOrBankRegex.containsMatchIn(trimmed)) return "OTP or bank alert"
-        if (reactionRegex.matches(trimmed)) return "Reaction notification"
         return null
     }
 }
@@ -76,7 +74,6 @@ class RelayNotificationService : NotificationListenerService() {
 
             if (!result.shouldReply || result.reply.isBlank()) return@launch
 
-            // Default approval policy: never auto-send without approval unless explicitly disabled
             if (!settings.approvalRequired) {
                 sendReply(replyAction, result.reply)
                 lastReplyTime[sender] = System.currentTimeMillis()
@@ -94,7 +91,6 @@ class RelayNotificationService : NotificationListenerService() {
             RemoteInput.addResultsToIntent(action.remoteInputs, intent, bundle)
             action.actionIntent.send(this, 0, intent)
         } catch (_: Exception) {
-            // Original reply action expired or failed
         }
     }
 
